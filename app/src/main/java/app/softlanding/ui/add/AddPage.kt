@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DocumentScanner
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.OutdoorGrill
 import androidx.compose.material.icons.rounded.QrCodeScanner
@@ -209,6 +210,12 @@ fun AddPage(h: Home, o: Overlay.Add, nav: Nav) {
                 item { Section(stringResource(if (usual.isEmpty()) R.string.popular else R.string.usual_for, stringResource(mealName(meal)).lowercase()), Modifier.padding(horizontal = 16.dp)) }
                 val list = usual.ifEmpty { starters(h, meal) }
                 items(list, key = { "u" + it.id }) { f -> FoodRow(f, h.ru, { amount(f) }, { quickAdd(f) }) }
+                // the foods marked tasty, so a dull meal isn't eaten by forgetting there is a nicer one (#11)
+                val tasty = h.foods.filter { it.tasty && !it.hidden && it !in list }.sortedByDescending { it.lastUsed }.take(8)
+                if (tasty.isNotEmpty()) {
+                    item { Section(stringResource(R.string.shelf_tasty), Modifier.padding(horizontal = 16.dp)) }
+                    items(tasty, key = { "t" + it.id }) { f -> FoodRow(f, h.ru, { amount(f) }, { quickAdd(f) }) }
+                }
                 item {
                     Text(stringResource(R.string.line_tip), style = T.Small, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(24.dp))
                 }
@@ -313,6 +320,7 @@ fun FoodRow(f: Food, ru: Boolean, onClick: () -> Unit, onQuick: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 16.dp, end = 10.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (f.tasty) { Icon(Icons.Rounded.Favorite, stringResource(R.string.tasty), tint = C.red, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)) }
                 if (f.fav) { Icon(Icons.Rounded.Star, null, tint = C.gold, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)) }
                 Text(f.title(ru), style = T.Body, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

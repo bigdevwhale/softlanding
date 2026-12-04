@@ -21,6 +21,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -126,6 +128,8 @@ fun AmountSheet(h: Home, o: Overlay.Amount, nav: Nav) {
                     .joinToString(" · "), style = T.Small, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (food.id > 0) {
+                IconBtn(if (food.tasty) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, stringResource(R.string.tasty), { c.write { foods.update(food.copy(tasty = !food.tasty)) } },
+                    tint = if (food.tasty) C.red else C.faint, bg = Color.Transparent, size = 40.dp)
                 IconBtn(if (food.fav) Icons.Rounded.Star else Icons.Rounded.StarBorder, stringResource(R.string.favourite), { c.write { foods.update(food.copy(fav = !food.fav)) } },
                     tint = if (food.fav) C.gold else C.faint, bg = Color.Transparent, size = 40.dp)
                 IconBtn(Icons.Rounded.Edit, stringResource(R.string.edit_food), {

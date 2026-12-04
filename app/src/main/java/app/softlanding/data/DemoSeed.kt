@@ -59,6 +59,7 @@ object DemoSeed {
         for (v in Route.villages(ctx).take(4)) c.cook(v, ru(ctx))
         byKey["yogurt_greek"]?.let { c.foods.update(it.copy(fav = true)) }
         byKey["cappuccino"]?.let { c.foods.update(it.copy(fav = true)) }
+        for (k in listOf("syrniki", "salmon", "blueberry", "latte")) byKey[k]?.let { c.foods.update(c.foods.get(it.id)?.copy(tasty = true) ?: it.copy(tasty = true)) }
     }
 
     private fun ru(ctx: Context) = ctx.resources.configuration.locales[0].language == "ru"

@@ -121,8 +121,8 @@ interface MiscDao {
     suspend fun unfair(f: Fair)
 }
 
-@Database(entities = [Food::class, Ingredient::class, Entry::class, Plate::class, Weigh::class, Fair::class], version = 2, exportSchema = true,
-    autoMigrations = [androidx.room.AutoMigration(from = 1, to = 2)])
+@Database(entities = [Food::class, Ingredient::class, Entry::class, Plate::class, Weigh::class, Fair::class], version = 3, exportSchema = true,
+    autoMigrations = [androidx.room.AutoMigration(from = 1, to = 2), androidx.room.AutoMigration(from = 2, to = 3)])
 @TypeConverters(Converters::class)
 abstract class LandingDb : RoomDatabase() {
     abstract fun foods(): FoodDao

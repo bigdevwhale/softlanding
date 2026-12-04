@@ -135,12 +135,16 @@ fun JournalScreen(h: Home, nav: Nav) {
                     Text(stringResource(R.string.week_avg), style = T.Small)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(one(week.map { it.eaten.p }.average()), style = T.Title.copy(color = C.protein))
-                    Text(stringResource(R.string.week_protein), style = T.Small)
-                }
-                Column(Modifier.weight(1f)) {
                     Text("${week.count { it.landing == Landing.SOFT }}/${week.size}", style = T.Title.copy(color = C.meadowD))
                     Text(stringResource(R.string.week_soft), style = T.Small)
+                }
+            }
+            // protein, fat and carbs a day on average, not protein alone (#10)
+            Row(Modifier.padding(top = 10.dp)) {
+                for ((v, col, l) in listOf(Triple(week.map { it.eaten.p }.average(), C.protein, R.string.week_protein), Triple(week.map { it.eaten.f }.average(), C.fat, R.string.week_fat),
+                    Triple(week.map { it.eaten.c }.average(), C.carbs, R.string.week_carbs))) Column(Modifier.weight(1f)) {
+                    Text(one(v), style = T.Title.copy(color = col))
+                    Text(stringResource(l), style = T.Small)
                 }
             }
             Bars(week.reversed().map { it.eaten.kcal.toFloat() to it.norm.kcal.toFloat() }, week.reversed().map { landingColor(it.landing) })

@@ -133,6 +133,7 @@
     <string name="scan_unknown_offline">This code isn\'t on the phone, and the online catalogue is off. Add the food by hand.</string>
     <string name="dish_imported">“%1$s” is in your pantry</string>
     <string name="no_camera">No camera app found on this phone.</string>
+    <string name="tasty">Tasty</string>
     <string name="favourite">Favourite</string>
     <string name="edit_food">Edit food</string>
     <string name="net_of_plate">%1$s g without %2$s g of plate</string>
@@ -223,6 +224,8 @@
     <string name="week_title">Last 7 days</string>
     <string name="week_avg">kcal a day on average</string>
     <string name="week_protein">g protein a day</string>
+    <string name="week_fat">g fat a day</string>
+    <string name="week_carbs">g carbs a day</string>
     <string name="week_soft">soft landings</string>
     <string name="weight_title">Weight</string>
     <string name="weight_empty">Weigh in a couple of times and the line appears here.</string>
@@ -237,6 +240,8 @@
     <string name="shelf_plates">Plates</string>
     <string name="empty_dishes">No dishes yet. Make one from what goes into the pot, or take a recipe from a village on the route.</string>
     <string name="empty_mine">Foods you scan or add by hand appear here.</string>
+    <string name="shelf_tasty">Tasty</string>
+    <string name="empty_tasty">Tap the heart on a food that is a joy to eat, not just fuel – it will wait here and in «Add».</string>
     <string name="empty_favs">Tap the star on a food to keep it here.</string>
     <string name="plates_hint">Weigh your plates and bowls once. Then weigh food right on them: the plate is taken off.</string>
     <string name="plate_name">Plate, bowl, pot</string>

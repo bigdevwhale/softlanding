@@ -34,6 +34,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Celebration
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MonitorWeight
@@ -283,7 +284,7 @@ private fun MealCard(h: Home, day: Long, m: Meal, nav: Nav) {
             }
         }
         if (es.isNotEmpty()) Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(C.line))
-        for (e in es) EntryRow(e) { nav.go(Overlay.EditEntry(e.id)) }
+        for (e in es) EntryRow(e, e.food?.let { h.byId[it] }?.tasty == true) { nav.go(Overlay.EditEntry(e.id)) }
         if (es.isEmpty()) {
             // The same meal yesterday, one tap away.
             val y = h.meal(day - 1, m)
@@ -312,10 +313,13 @@ private fun MealCard(h: Home, day: Long, m: Meal, nav: Nav) {
 }
 
 @Composable
-fun EntryRow(e: Entry, onClick: () -> Unit) {
+fun EntryRow(e: Entry, tasty: Boolean = false, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(e.name, style = T.Body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (tasty) { Icon(Icons.Rounded.Favorite, stringResource(R.string.tasty), tint = C.red, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)) }
+                Text(e.name, style = T.Body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             val amount = when {
                 e.how.isNotBlank() -> e.how
                 e.grams > 0 -> grams(e.grams) + " " + stringResource(if (e.ml) R.string.ml else R.string.g)

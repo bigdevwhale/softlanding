@@ -6,6 +6,17 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.3.0] - 2026-12-04
+
+### Added
+- **Tasty food (#11):** a heart beside the star on a food marks it as a joy to eat, not just fuel. Such foods carry a heart in lists and in the day's records, «Add» offers them under the usual ones so they aren't forgotten, and the pantry has a «Tasty» shelf.
+- **Fat and carbs on average (#10):** the «Last 7 days» card shows protein, fat and carbs a day on average, each in its colour, besides the calories.
+
+<!-- tg
+Еду, которая в радость, а не просто топливо, можно отметить сердечком «Вкусное» – она появится отдельной подборкой при добавлении и на полке в припасах.
+В журнале за последние 7 дней теперь видно средние не только белки, но и жиры с углеводами.
+-->
+
 ## [1.2.0] - 2026-11-22
 
 ### Added

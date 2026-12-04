@@ -133,6 +133,7 @@
     <string name="scan_unknown_offline">Этого кода нет на телефоне, а онлайн-каталог выключен. Добавь продукт вручную.</string>
     <string name="dish_imported">«%1$s» теперь в припасах</string>
     <string name="no_camera">На телефоне не нашлось приложения камеры.</string>
+    <string name="tasty">Вкусное</string>
     <string name="favourite">В избранное</string>
     <string name="edit_food">Изменить продукт</string>
     <string name="net_of_plate">%1$s г без тарелки (%2$s г)</string>
@@ -223,6 +224,8 @@
     <string name="week_title">Последние 7 дней</string>
     <string name="week_avg">ккал в день в среднем</string>
     <string name="week_protein">г белка в день</string>
+    <string name="week_fat">г жиров в день</string>
+    <string name="week_carbs">г углеводов в день</string>
     <string name="week_soft">мягких посадок</string>
     <string name="weight_title">Вес</string>
     <string name="weight_empty">Взвесься пару раз, и здесь появится линия.</string>
@@ -237,6 +240,8 @@
     <string name="shelf_plates">Тарелки</string>
     <string name="empty_dishes">Блюд пока нет. Собери своё из того, что идёт в кастрюлю, или возьми рецепт в деревне на маршруте.</string>
     <string name="empty_mine">Здесь появятся продукты, которые ты отсканируешь или добавишь вручную.</string>
+    <string name="shelf_tasty">Вкусное</string>
+    <string name="empty_tasty">Отметь сердечком еду, которая в радость, а не просто топливо, – она будет ждать здесь и при добавлении.</string>
     <string name="empty_favs">Нажми на звёздочку у продукта, и он появится здесь.</string>
     <string name="plates_hint">Взвесь свои тарелки и миски один раз. Потом взвешивай еду прямо на них: вес тарелки вычтется.</string>
     <string name="plate_name">Тарелка, миска, кастрюля</string>

@@ -52,6 +52,8 @@ data class Food(
     val village: String? = null,
     /** Dietary fiber per 100 g (#2); 0 when unknown. */
     @ColumnInfo(defaultValue = "0") val fiber: Double = 0.0,
+    /** Food that is a joy, not just fuel (#11): marked with a heart and offered again. */
+    @ColumnInfo(defaultValue = "0") val tasty: Boolean = false,
 ) {
     val isDish get() = source == Source.DISH
     fun title(ru: Boolean) = if (!ru && en.isNotBlank()) en else name

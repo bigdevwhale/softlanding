@@ -52,7 +52,7 @@ import app.softlanding.ui.components.grams
 import app.softlanding.ui.theme.C
 import app.softlanding.ui.theme.T
 
-private enum class Shelf { DISHES, MINE, FAVS, ALL, PLATES }
+private enum class Shelf { DISHES, MINE, FAVS, TASTY, ALL, PLATES }
 
 @Composable
 fun PantryScreen(h: Home, nav: Nav) {
@@ -63,7 +63,7 @@ fun PantryScreen(h: Home, nav: Nav) {
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Text(stringResource(R.string.pantry_title), style = T.Title, modifier = Modifier.padding(start = 16.dp, top = 12.dp))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((s, l) in listOf(Shelf.DISHES to R.string.shelf_dishes, Shelf.MINE to R.string.shelf_mine, Shelf.FAVS to R.string.shelf_favs, Shelf.ALL to R.string.shelf_all, Shelf.PLATES to R.string.shelf_plates))
+            for ((s, l) in listOf(Shelf.DISHES to R.string.shelf_dishes, Shelf.MINE to R.string.shelf_mine, Shelf.FAVS to R.string.shelf_favs, Shelf.TASTY to R.string.shelf_tasty, Shelf.ALL to R.string.shelf_all, Shelf.PLATES to R.string.shelf_plates))
                 Chip(stringResource(l), s == shelf, { shelf = s })
         }
         if (shelf == Shelf.PLATES) { Plates(h); return@Column }
@@ -73,6 +73,7 @@ fun PantryScreen(h: Home, nav: Nav) {
             Shelf.DISHES -> h.foods.filter { it.isDish }.sortedByDescending { it.lastUsed }
             Shelf.MINE -> h.foods.filter { it.source != Source.BUILTIN && !it.isDish }.sortedByDescending { it.lastUsed }
             Shelf.FAVS -> h.foods.filter { it.fav }
+            Shelf.TASTY -> h.foods.filter { it.tasty }
             else -> if (q.isBlank()) h.foods.sortedBy { it.title(h.ru) } else Search.find(h.foods, q, h.now, 80)
         }
         LazyColumn(Modifier.weight(1f)) {
@@ -87,6 +88,7 @@ fun PantryScreen(h: Home, nav: Nav) {
                     Shelf.DISHES -> R.string.empty_dishes
                     Shelf.MINE -> R.string.empty_mine
                     Shelf.FAVS -> R.string.empty_favs
+                    Shelf.TASTY -> R.string.empty_tasty
                     else -> R.string.nothing_found
                 }))
             }
