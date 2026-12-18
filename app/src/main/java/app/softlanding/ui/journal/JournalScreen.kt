@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -139,13 +140,22 @@ fun JournalScreen(h: Home, nav: Nav) {
                     Text(stringResource(R.string.week_soft), style = T.Small)
                 }
             }
-            // protein, fat and carbs a day on average, not protein alone (#10)
+            // protein, fat and carbs a day on average, not protein alone (#10) – and against the norm, what runs short or over (#12)
             Row(Modifier.padding(top = 10.dp)) {
-                for ((v, col, l) in listOf(Triple(week.map { it.eaten.p }.average(), C.protein, R.string.week_protein), Triple(week.map { it.eaten.f }.average(), C.fat, R.string.week_fat),
-                    Triple(week.map { it.eaten.c }.average(), C.carbs, R.string.week_carbs))) Column(Modifier.weight(1f)) {
+                for ((vn, col, l) in listOf(Triple(week.map { it.eaten.p }.average() to week.map { it.norm.protein }.average(), C.protein, R.string.week_protein),
+                    Triple(week.map { it.eaten.f }.average() to week.map { it.norm.fat }.average(), C.fat, R.string.week_fat),
+                    Triple(week.map { it.eaten.c }.average() to week.map { it.norm.carbs }.average(), C.carbs, R.string.week_carbs))) Column(Modifier.weight(1f)) {
+                    val (v, nv) = vn
                     Text(one(v), style = T.Title.copy(color = col))
                     Text(stringResource(l), style = T.Small)
+                    Balance(v, nv)
                 }
+            }
+            val fb = week.map { it.eaten.fb }.average(); val fbn = week.map { it.norm.fiber }.average()
+            // foods without fiber on the label would read as «short»: shown only once some was counted
+            if (fb >= 1) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.fiber) + " " + one(fb) + " " + stringResource(R.string.g) + "  ", style = T.Small)
+                Balance(fb, fbn)
             }
             Bars(week.reversed().map { it.eaten.kcal.toFloat() to it.norm.kcal.toFloat() }, week.reversed().map { landingColor(it.landing) })
         }
@@ -175,6 +185,19 @@ fun JournalScreen(h: Home, nav: Nav) {
         }
         Spacer(Modifier.height(24.dp))
     }
+}
+
+/** Over the week, against the norm (#12): short below 85%, over above 115%, else on target – with the norm beside it. */
+@Composable
+private fun Balance(v: Double, norm: Double) {
+    if (norm <= 0) return
+    val k = v / norm
+    val (txt, col) = when {
+        k < .85 -> stringResource(R.string.week_short, (norm - v).roundToInt()) to C.red
+        k > 1.15 -> stringResource(R.string.week_over, (v - norm).roundToInt()) to C.red
+        else -> stringResource(R.string.week_ok) to C.meadowD
+    }
+    Text(txt, style = T.Tiny.copy(color = col))
 }
 
 fun landingShort(l: Landing) = when (l) {

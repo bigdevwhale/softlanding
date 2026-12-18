@@ -120,7 +120,7 @@ fun NormCard(n: Norm, modifier: Modifier = Modifier) {
             Text(" " + stringResource(R.string.kcal_day), style = T.Body.copy(color = C.meadowD), modifier = Modifier.padding(bottom = 8.dp))
         }
         Text(stringResource(R.string.norm_meadow, kcal(n.lo.toDouble()), kcal(n.hi.toDouble())), style = T.Body)
-        Text(stringResource(R.string.norm_macros, n.protein, n.fat, n.carbs), style = T.Small, modifier = Modifier.padding(top = 4.dp))
+        Text(stringResource(R.string.norm_macros, n.protein, n.fat, n.carbs) + " · " + stringResource(R.string.fiber).lowercase() + " ${n.fiber} " + stringResource(R.string.g), style = T.Small, modifier = Modifier.padding(top = 4.dp))
         if (n.tdee > 0) Text(stringResource(R.string.norm_tdee, kcal(n.bmr.toDouble()), kcal(n.tdee.toDouble())), style = T.Small, modifier = Modifier.padding(top = 4.dp))
     }
 }
@@ -144,6 +144,19 @@ fun SettingsPage(h: Home, nav: Nav) {
         ProfileFields(profile, showStart = true) { profile = it }
         NumField(manual, { manual = it.filter(Char::isDigit).take(4) }, stringResource(R.string.p_manual), Modifier.fillMaxWidth().padding(top = 12.dp))
         Text(stringResource(R.string.p_manual_hint), style = T.Small, modifier = Modifier.padding(top = 4.dp))
+        // one's own grams of protein, fat, carbs and fiber (#13)
+        Text(stringResource(R.string.p_macros), style = T.Strong, modifier = Modifier.padding(top = 14.dp))
+        fun g(v: Int) = if (v > 0) v.toString() else ""
+        fun num(t: String) = t.filter(Char::isDigit).take(3).toIntOrNull()?.takeIf { it > 0 } ?: 0
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NumField(g(profile.myP), { profile = profile.copy(myP = num(it)) }, stringResource(R.string.protein), Modifier.weight(1f))
+            NumField(g(profile.myF), { profile = profile.copy(myF = num(it)) }, stringResource(R.string.fat), Modifier.weight(1f))
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NumField(g(profile.myC), { profile = profile.copy(myC = num(it)) }, stringResource(R.string.carbs), Modifier.weight(1f))
+            NumField(g(profile.myFiber), { profile = profile.copy(myFiber = num(it)) }, stringResource(R.string.fiber), Modifier.weight(1f))
+        }
+        Text(stringResource(R.string.p_macros_hint), style = T.Small, modifier = Modifier.padding(top = 4.dp))
         if (dirty) Btn(stringResource(R.string.save), {
             val m = manual.toIntOrNull()?.takeIf { it in 800..6000 } ?: 0
             c.write { settings.update { it.copy(profile = profile, manualKcal = m) } }

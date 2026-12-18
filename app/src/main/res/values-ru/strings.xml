@@ -223,6 +223,9 @@
     <string name="stat_best">лучшая серия</string>
     <string name="week_title">Последние 7 дней</string>
     <string name="week_avg">ккал в день в среднем</string>
+    <string name="week_short">недобор ~%1$d г</string>
+    <string name="week_over">перебор ~%1$d г</string>
+    <string name="week_ok">в норме</string>
     <string name="week_protein">г белка в день</string>
     <string name="week_fat">г жиров в день</string>
     <string name="week_carbs">г углеводов в день</string>
@@ -270,6 +273,8 @@
     <string name="p_pace_v">%1$s кг в неделю</string>
     <string name="p_manual">Своя норма, ккал (можно не заполнять)</string>
     <string name="p_manual_hint">Если врач или тренер назвал своё число, впиши его, и оно заменит формулу.</string>
+    <string name="p_macros">Свои граммы в день (можно не заполнять)</string>
+    <string name="p_macros_hint">Пустое поле приложение посчитает само. Если углеводы не заданы, на них уйдёт то, что останется от калорий после белков и жиров.</string>
     <string name="norm_meadow">Мягкая посадка — где угодно от %1$s до %2$s</string>
     <string name="norm_macros">Белки %1$d г · жиры %2$d г · углеводы %3$d г</string>
     <string name="norm_tdee">В покое тело тратит %1$s, а с твоей активностью %2$s (формула Миффлина — Сан-Жеора).</string>

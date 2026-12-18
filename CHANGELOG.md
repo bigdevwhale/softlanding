@@ -6,6 +6,17 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.4.0] - 2026-12-18
+
+### Added
+- **My own grams (#13):** settings take protein, fat, carbs and fiber a day by hand; an empty field is worked out as before, and carbs not set take what the calories leave after protein and fat. The norm card now shows fiber too.
+- **Short or over across the week (#12):** under each average in «Last 7 days» – on target, «~13 g over» or «~20 g short» against the norm (below 85% or above 115%); fiber the same once some was counted.
+
+<!-- tg
+Норму белков, жиров, углеводов и клетчатки теперь можно задать своими граммами – пустые поля приложение посчитает само.
+В «Последних 7 днях» видно, чего систематически перебор или недобор по сравнению с нормой.
+-->
+
 ## [1.3.0] - 2026-12-04
 
 ### Added

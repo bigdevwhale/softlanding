@@ -222,6 +222,9 @@
     <string name="stat_soft">soft landings</string>
     <string name="stat_best">best soft run</string>
     <string name="week_title">Last 7 days</string>
+    <string name="week_short">~%1$d g short</string>
+    <string name="week_over">~%1$d g over</string>
+    <string name="week_ok">on target</string>
     <string name="week_avg">kcal a day on average</string>
     <string name="week_protein">g protein a day</string>
     <string name="week_fat">g fat a day</string>
@@ -270,6 +273,8 @@
     <string name="p_pace_v">%1$s kg a week</string>
     <string name="p_manual">My own norm, kcal (optional)</string>
     <string name="p_manual_hint">If a doctor or a coach gave you a number, put it here and it replaces the formula.</string>
+    <string name="p_macros">My own grams a day (optional)</string>
+    <string name="p_macros_hint">Leave a field empty and the app works it out. Carbs not set take what the calories leave after protein and fat.</string>
     <string name="norm_meadow">Soft landing anywhere from %1$s to %2$s</string>
     <string name="norm_macros">Protein %1$d g · fat %2$d g · carbs %3$d g</string>
     <string name="norm_tdee">At rest the body spends %1$s, with your day %2$s (Mifflin–St Jeor).</string>

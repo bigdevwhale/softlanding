@@ -56,6 +56,7 @@ class SettingsStore(context: Context) {
             activity = runCatching { Activity.valueOf(this[ACT] ?: "") }.getOrDefault(Activity.LIGHT),
             pace = this[PACE] ?: 0.5,
             start = this[START_KG] ?: 0.0,
+            myP = this[MY_P] ?: 0, myF = this[MY_F] ?: 0, myC = this[MY_C] ?: 0, myFiber = this[MY_FIBER] ?: 0,
         ),
         manualKcal = this[MANUAL] ?: 0,
         dayStart = this[DAY_START] ?: 4,
@@ -81,6 +82,7 @@ class SettingsStore(context: Context) {
             it[START_KG] = s.profile.start
             it[ACT] = s.profile.activity.name
             it[PACE] = s.profile.pace
+            it[MY_P] = s.profile.myP; it[MY_F] = s.profile.myF; it[MY_C] = s.profile.myC; it[MY_FIBER] = s.profile.myFiber
             it[MANUAL] = s.manualKcal
             it[DAY_START] = s.dayStart
             it[ENVELOPE] = s.envelope
@@ -102,6 +104,7 @@ class SettingsStore(context: Context) {
         val START_KG = doublePreferencesKey("start_kg")
         val ACT = stringPreferencesKey("activity")
         val PACE = doublePreferencesKey("pace")
+        val MY_P = intPreferencesKey("my_p"); val MY_F = intPreferencesKey("my_f"); val MY_C = intPreferencesKey("my_c"); val MY_FIBER = intPreferencesKey("my_fiber")
         val MANUAL = intPreferencesKey("manual")
         val DAY_START = intPreferencesKey("day_start")
         val ENVELOPE = intPreferencesKey("envelope")

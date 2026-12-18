@@ -20,7 +20,10 @@ data class Profile(
     val pace: Double = 0.5,
     /** The weight the flight is counted from; 0 takes the first weigh-in. */
     val start: Double = 0.0,
+    /** Grams a day set by hand (#13), 0 – worked out: protein, fat, carbs, fiber. */
+    val myP: Int = 0, val myF: Int = 0, val myC: Int = 0, val myFiber: Int = 0,
 ) {
+    val ownMacros get() = myP > 0 || myF > 0 || myC > 0 || myFiber > 0
     /** -1 to lose, 0 to keep, 1 to gain. */
     val direction get() = when {
         abs(goal - weight) < 0.5 -> 0
@@ -30,9 +33,9 @@ data class Profile(
 }
 
 /** The day's norm and the meadow around it: land anywhere between [lo] and [hi] and it's a soft landing. */
-data class Norm(val kcal: Int, val protein: Int, val fat: Int, val carbs: Int, val lo: Int, val hi: Int, val bmr: Int, val tdee: Int) {
-    /** Fiber to aim at (#2): 14 g per 1000 kcal, as dietary guidelines put it, and at least 20. */
-    val fiber: Int get() = maxOf(20, kcal * 14 / 1000)
+data class Norm(val kcal: Int, val protein: Int, val fat: Int, val carbs: Int, val lo: Int, val hi: Int, val bmr: Int, val tdee: Int, val myFiber: Int = 0) {
+    /** Fiber to aim at (#2): 14 g per 1000 kcal, as dietary guidelines put it, and at least 20 – or one's own (#13). */
+    val fiber: Int get() = if (myFiber > 0) myFiber else maxOf(20, kcal * 14 / 1000)
     fun soft(eaten: Double) = eaten >= lo && eaten <= hi
 
     companion object {
@@ -43,7 +46,16 @@ data class Norm(val kcal: Int, val protein: Int, val fat: Int, val carbs: Int, v
             val shift = p.pace * 7700 / 7 * p.direction
             val floor = if (p.sex == Sex.M) 1500.0 else 1200.0
             val kcal = if (manual > 0) manual.toDouble() else max(floor, tdee + shift)
-            return split(kcal.roundToInt(), weight, p.direction, bmr.roundToInt(), tdee.roundToInt())
+            return split(kcal.roundToInt(), weight, p.direction, bmr.roundToInt(), tdee.roundToInt()).own(p)
+        }
+
+        /** Grams set by hand take the place of the worked-out ones (#13); carbs not set fill what protein and fat leave. */
+        private fun Norm.own(p: Profile): Norm {
+            if (!p.ownMacros) return this
+            val pr = if (p.myP > 0) p.myP else protein
+            val ft = if (p.myF > 0) p.myF else fat
+            val cb = if (p.myC > 0) p.myC else max(0, (kcal - pr * 4 - ft * 9) / 4)
+            return copy(protein = pr, fat = ft, carbs = cb, myFiber = p.myFiber)
         }
 
         fun split(kcal: Int, weight: Double, direction: Int, bmr: Int = 0, tdee: Int = 0): Norm {
