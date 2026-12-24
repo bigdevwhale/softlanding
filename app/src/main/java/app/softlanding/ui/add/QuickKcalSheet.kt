@@ -29,7 +29,7 @@ import app.softlanding.ui.components.Field
 import app.softlanding.ui.components.Keypad
 import app.softlanding.ui.components.Sheet
 import app.softlanding.ui.components.Typed
-import app.softlanding.ui.flight.mealName
+import app.softlanding.ui.flight.mealTitle
 import app.softlanding.ui.theme.C
 import app.softlanding.ui.theme.T
 
@@ -49,8 +49,14 @@ fun QuickKcalSheet(h: Home, o: Overlay.Quick, nav: Nav) {
             Text(" " + stringResource(R.string.kcal), style = T.Heading.copy(color = C.muted))
         }
         Field(name, { name = it }, stringResource(R.string.quick_name_hint), Modifier.fillMaxWidth())
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (m in Meal.entries) Chip(stringResource(mealName(m)), m == meal, { meal = m })
+        // with many meals the chosen one may be off the edge: roll to it
+        val roll = rememberScrollState()
+        androidx.compose.runtime.LaunchedEffect(roll.maxValue) {
+            val i = h.mealsWith(meal).indexOf(meal)
+            if (roll.maxValue in 1 until Int.MAX_VALUE && i > 2) roll.scrollTo(roll.maxValue * i / h.mealsWith(meal).lastIndex)
+        }
+        Row(Modifier.fillMaxWidth().horizontalScroll(roll).padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (m in h.mealsWith(meal)) Chip(mealTitle(h, m), m == meal, { meal = m })
         }
         Keypad({ key -> v = Typed.press(v, key, 4, 0) }, Modifier.padding(top = 12.dp), dot = false)
         Btn(stringResource(R.string.add), {

@@ -24,6 +24,8 @@ object MealPhotos {
     fun of(ctx: Context, day: Long, meal: Meal): List<File> =
         dir(ctx).listFiles { f -> f.name.startsWith("${day}_${meal.name}_") && f.name.endsWith(".jpg") }.orEmpty().sortedBy { it.name }
 
+    fun any(ctx: Context, meal: Meal): Boolean = dir(ctx).list().orEmpty().any { "_${meal.name}_" in it }
+
     /** A file for the camera to write the next photo into, and the address it is handed by. */
     fun next(ctx: Context, day: Long, meal: Meal): Pair<File, Uri> {
         val f = File(dir(ctx), "${day}_${meal.name}_${System.currentTimeMillis()}.jpg")

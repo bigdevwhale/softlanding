@@ -17,12 +17,15 @@ import app.softlanding.data.SettingsStore
 import app.softlanding.data.Source
 import app.softlanding.data.Weigh
 import app.softlanding.domain.Days
+import app.softlanding.domain.Norm
+import app.softlanding.domain.Norms
 import app.softlanding.domain.Village
 import app.softlanding.work.Reminder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -142,6 +145,12 @@ class AppContainer(context: Context) {
         for (id in ids) entries.get(id)?.let { entries.delete(it) }
     }
 
+    /** The norm of a day with the weekday and the week in it (#17), for what runs outside the screens. */
+    suspend fun norm(day: Long): Norm {
+        val s = settings.now()
+        return Norms.of(s.profile, s.manualKcal, misc.weighList(), s.plans, misc.fairs().first().map { it.day }.toSet(), entries.list(), day).of(day)
+    }
+
     suspend fun fair(day: Long, on: Boolean) = if (on) misc.fair(Fair(day)) else misc.unfair(Fair(day))
 
     suspend fun weigh(day: Long, kg: Double) {
@@ -175,7 +184,7 @@ class SoftApp : Application() {
         }
         // the home-screen widget follows whatever is written down, and the norm (#4)
         container.scope.launch {
-            kotlinx.coroutines.flow.combine(container.entries.all(), container.settings.settings) { _, _ -> Unit }.collect {
+            kotlinx.coroutines.flow.combine(container.entries.all(), container.settings.settings, container.misc.fairs()) { _, _, _ -> Unit }.collect {
                 runCatching { app.softlanding.work.MacroWidget.refresh(this@SoftApp) }
             }
         }

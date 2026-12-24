@@ -88,6 +88,8 @@ sealed class Overlay {
     data class Village(val abs: Int) : Overlay()
     data object Hangar : Overlay()
     data object Weigh : Overlay()
+    data object Week : Overlay()
+    data object Meals : Overlay()
     data object Settings : Overlay()
 }
 
@@ -133,7 +135,7 @@ fun SoftRoot(s: Settings, clock: Long? = null, tab0: Tab = Tab.FLIGHT, overlay0:
 
     // A launcher shortcut or the evening note: straight to adding or scanning.
     LaunchedEffect(action) {
-        val meal = Search.mealAt(Days.hour(System.currentTimeMillis()))
+        val meal = h.fit(Search.mealAt(Days.hour(System.currentTimeMillis())))
         when (action?.first) {
             "add" -> overlay = Overlay.Add(meal, h.today)
             "scan" -> overlay = Overlay.Add(meal, h.today, scan = true)
@@ -169,6 +171,8 @@ fun SoftRoot(s: Settings, clock: Long? = null, tab0: Tab = Tab.FLIGHT, overlay0:
                 Overlay.Hangar -> HangarPage(h, nav)
                 Overlay.Weigh -> WeighSheet(h, nav)
                 Overlay.Settings -> SettingsPage(h, nav)
+                Overlay.Week -> app.softlanding.ui.settings.WeekPage(h, nav)
+                Overlay.Meals -> app.softlanding.ui.settings.MealsPage(h, nav)
                 null -> if (clock == null && h.unseen.isNotEmpty()) CeremonySheet(h, h.unseen, nav)
             }
             Notes(Modifier.align(Alignment.BottomCenter).padding(bottom = if (overlay == null && tab == Tab.FLIGHT) 160.dp else 84.dp))

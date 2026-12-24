@@ -99,6 +99,20 @@ abstract class ScreensBase {
         val f = runBlocking { app.container.foods.byKey("buckwheat_c")!! }
         shot("3-amount") { SoftRoot(s, clock, Tab.FLIGHT, Overlay.Amount(f, Meal.DINNER, today())) }
     }
+    /** The week's norm, one's own meals and a fair for a past day (#15, #16, #17). */
+    private fun bent(): app.softlanding.data.Settings = runBlocking {
+        seed()
+        val c = ApplicationProvider.getApplicationContext<SoftApp>().container
+        val wd = app.softlanding.domain.Plan.weekday(today())
+        val own = app.softlanding.data.Meals.new(7, if (lang == "ru") "Перекус после тренировки" else "After the gym")
+        c.settings.update { it.copy(meals = app.softlanding.data.Meals.USUAL.dropLast(1) + own + app.softlanding.data.MealSlot(Meal.SNACK, on = false),
+            plans = listOf(app.softlanding.domain.Plan(0, List(7) { i -> if (i == wd) 200 else if (i > 4) 300 else -100 }, true))) }
+        c.settings.now()
+    }
+    @Test fun week() { val s = bent(); shot("10-week") { SoftRoot(s, clock, Tab.FLIGHT, Overlay.Week) } }
+    @Test fun meals() { val s = bent(); shot("11-meals") { SoftRoot(s, clock, Tab.FLIGHT, Overlay.Meals) } }
+    @Test fun flightBent() { val s = bent(); shot("12-flight-week") { SoftRoot(s, clock, Tab.FLIGHT) } }
+    @Test fun addBent() { val s = bent(); shot("13-add-own") { SoftRoot(s, clock, Tab.FLIGHT, Overlay.Add(Meal("M7"), today())) } }
     @Test fun map() = screen("4-map", Tab.MAP)
     @Test fun journal() = screen("5-journal", Tab.JOURNAL)
     @Test fun village() = screen("6-village", Tab.MAP) { Overlay.Village(1) }

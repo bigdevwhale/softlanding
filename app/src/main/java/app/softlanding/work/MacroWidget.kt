@@ -12,7 +12,6 @@ import app.softlanding.R
 import app.softlanding.SoftApp
 import app.softlanding.data.Nutr
 import app.softlanding.domain.Days
-import app.softlanding.domain.Norm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -39,7 +38,7 @@ class MacroWidget : AppWidgetProvider() {
             val s = c.settings.now()
             val today = Days.of(System.currentTimeMillis(), s.dayStart)
             val eaten = Nutr.sum(c.entries.day(today).map { it.n })
-            val norm = Norm.of(s.profile, s.manualKcal, s.profile.weight)
+            val norm = c.norm(today)
             val g = app.getString(R.string.g)
             val v = RemoteViews(app.packageName, R.layout.widget_macros)
             v.setTextViewText(R.id.w_kcal, app.getString(R.string.w_kcal, eaten.kcal.roundToInt(), norm.kcal))

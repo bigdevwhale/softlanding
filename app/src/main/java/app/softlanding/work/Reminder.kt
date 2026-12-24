@@ -19,7 +19,6 @@ import app.softlanding.MainActivity
 import app.softlanding.R
 import app.softlanding.container
 import app.softlanding.domain.Days
-import app.softlanding.domain.Norm
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.concurrent.TimeUnit
@@ -32,7 +31,7 @@ class Reminder(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, pa
         if (!s.remind || !s.onboarded) return Result.success()
         val today = Days.of(System.currentTimeMillis(), s.dayStart)
         val eaten = c.entries.day(today).sumOf { it.kcal }
-        val norm = Norm.of(s.profile, s.manualKcal)
+        val norm = c.norm(today)
         if (eaten < norm.lo * .6) notify(applicationContext, eaten == 0.0)
         schedule(applicationContext, true)
         return Result.success()

@@ -87,6 +87,7 @@ import app.softlanding.ui.components.Section
 import app.softlanding.ui.components.grams
 import app.softlanding.ui.components.kcal
 import app.softlanding.ui.flight.mealName
+import app.softlanding.ui.flight.mealTitle
 import app.softlanding.ui.theme.C
 import app.softlanding.ui.theme.T
 import kotlinx.coroutines.Dispatchers
@@ -178,8 +179,14 @@ fun AddPage(h: Home, o: Overlay.Add, nav: Nav) {
             Field(q, { q = it }, stringResource(R.string.search_hint), Modifier.weight(1f), lead = Icons.Rounded.Search, focus = focus,
                 onDone = { keyboard?.hide() }, trail = { if (q.isNotEmpty()) IconBtn(Icons.Rounded.Close, stringResource(R.string.clear), { q = "" }, bg = Color.Transparent, size = 36.dp) })
         }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (m in Meal.entries) Chip(stringResource(mealName(m)), m == meal, { meal = m })
+        // with many meals the chosen one may be off the edge: roll to it
+        val roll = rememberScrollState()
+        androidx.compose.runtime.LaunchedEffect(roll.maxValue) {
+            val i = h.mealsWith(meal).indexOf(meal)
+            if (roll.maxValue in 1 until Int.MAX_VALUE && i > 2) roll.scrollTo(roll.maxValue * i / h.mealsWith(meal).lastIndex)
+        }
+        Row(Modifier.fillMaxWidth().horizontalScroll(roll).padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (m in h.mealsWith(meal)) Chip(mealTitle(h, m), m == meal, { meal = m })
         }
 
         LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
@@ -207,7 +214,11 @@ fun AddPage(h: Home, o: Overlay.Add, nav: Nav) {
                     }
                 }
                 val usual = Search.usual(h.byId, h.entries, meal, h.today)
-                item { Section(stringResource(if (usual.isEmpty()) R.string.popular else R.string.usual_for, stringResource(mealName(meal)).lowercase()), Modifier.padding(horizontal = 16.dp)) }
+                item { Section(when {
+                    usual.isEmpty() -> stringResource(R.string.popular)
+                    h.ownName(meal) != null -> stringResource(R.string.usual_own)
+                    else -> stringResource(R.string.usual_for, stringResource(mealName(meal)).lowercase())
+                }, Modifier.padding(horizontal = 16.dp)) }
                 val list = usual.ifEmpty { starters(h, meal) }
                 items(list, key = { "u" + it.id }) { f -> FoodRow(f, h.ru, { amount(f) }, { quickAdd(f) }) }
                 // the foods marked tasty, so a dull meal isn't eaten by forgetting there is a nicer one (#11)
@@ -275,7 +286,7 @@ fun AddPage(h: Home, o: Overlay.Add, nav: Nav) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(mealName(meal)) + " · " + stringResource(R.string.kcal_n, kcal(so.sumOf { it.kcal })), style = T.Strong)
+                Text(mealTitle(h, meal) + " · " + stringResource(R.string.kcal_n, kcal(so.sumOf { it.kcal })), style = T.Strong)
                 Text(so.joinToString(", ") { it.name }, style = T.Small, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Btn(stringResource(R.string.done), nav::close, small = true, kind = app.softlanding.ui.components.Kind.DARK)
@@ -298,7 +309,7 @@ private fun starters(h: Home, m: Meal): List<Food> {
         Meal.BREAKFAST -> listOf("oatmeal_m", "egg", "tvorog_5", "yogurt_greek", "coffee_black", "cappuccino", "banana", "bread_wg", "syrniki", "omelette")
         Meal.LUNCH -> listOf("borscht", "chicken_soup", "buckwheat_c", "chicken_breast", "rice_c", "veg_salad", "pelmeni", "potato_mash", "cutlet", "bread_rye")
         Meal.DINNER -> listOf("salmon", "chicken_breast_g", "buckwheat_c", "veg_salad", "pasta_c", "tvorog_5", "omelette", "cod", "potato_baked", "greek_salad")
-        Meal.SNACK -> listOf("apple", "banana", "kefir_1", "almonds", "yogurt_plain", "chocolate_dark", "cookie", "tangerine", "tea", "protein_bar")
+        else -> listOf("apple", "banana", "kefir_1", "almonds", "yogurt_plain", "chocolate_dark", "cookie", "tangerine", "tea", "protein_bar")
     }
     val byKey = h.foods.associateBy { it.key }
     return keys.mapNotNull { byKey[it] }

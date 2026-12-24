@@ -64,11 +64,11 @@ data class Journey(
     companion object {
         fun replay(
             entries: List<Entry>, fairs: Set<Long>, weighs: List<Weigh>, profile: Profile, manual: Int,
-            started: Long, today: Long,
+            started: Long, today: Long, plans: List<Plan> = emptyList(),
         ): Journey {
             val byDay = entries.groupBy { it.day }
             val first = minOf(started, byDay.keys.minOrNull() ?: started)
-            val trend = Weights.trend(weighs)
+            val norms = Norms(profile, manual, Weights.trend(weighs), plans, fairs, byDay, today)
             val flights = ArrayList<Flight>()
             var soft = 0
             var streakRun = 0
@@ -79,8 +79,7 @@ data class Journey(
             while (d < today) {
                 val es = byDay[d].orEmpty()
                 val eaten = Nutr.sum(es.map { it.n })
-                val w = Weights.at(trend, d) ?: profile.weight
-                val norm = Norm.of(profile, manual, w)
+                val norm = norms.of(d)
                 val landing = when {
                     d in fairs -> Landing.FAIR
                     es.isEmpty() -> Landing.FOG

@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.softlanding.domain.Activity
+import app.softlanding.domain.Plan
 import app.softlanding.domain.Profile
 import app.softlanding.domain.Sex
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +38,10 @@ data class Settings(
     val plate: Long = 0,
     /** The last flight day whose landing has been shown; later ones get their ceremony on the next open. */
     val seen: Long = 0,
+    /** The meals of the day, in one's own order (#16). */
+    val meals: List<MealSlot> = Meals.USUAL,
+    /** How the norm bends over the week, each change with the day it began (#17). */
+    val plans: List<Plan> = emptyList(),
 )
 
 class SettingsStore(context: Context) {
@@ -65,6 +70,8 @@ class SettingsStore(context: Context) {
         online = this[ONLINE] ?: true,
         plate = this[PLATE] ?: 0L,
         seen = this[SEEN] ?: 0L,
+        meals = this[MEALS]?.let(Meals::parse) ?: Meals.USUAL,
+        plans = this[PLANS]?.let(Plan::parse).orEmpty(),
     )
 
     suspend fun now(): Settings = settings.first()
@@ -90,6 +97,8 @@ class SettingsStore(context: Context) {
             it[ONLINE] = s.online
             it[PLATE] = s.plate
             it[SEEN] = s.seen
+            it[MEALS] = Meals.join(s.meals)
+            it[PLANS] = Plan.join(s.plans)
         }
     }
 
@@ -112,5 +121,7 @@ class SettingsStore(context: Context) {
         val ONLINE = booleanPreferencesKey("online")
         val PLATE = longPreferencesKey("plate")
         val SEEN = longPreferencesKey("seen")
+        val MEALS = stringPreferencesKey("meals")
+        val PLANS = stringPreferencesKey("plans")
     }
 }

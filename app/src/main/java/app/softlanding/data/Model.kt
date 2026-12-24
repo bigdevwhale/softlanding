@@ -13,7 +13,16 @@ const val DAY = 24 * HOUR
 /** Where a food came from: the built-in table, a barcode, a photographed label, typed by hand, a dish, or the online search. */
 enum class Source { BUILTIN, SCAN, LABEL, USER, DISH, ONLINE }
 
-enum class Meal { BREAKFAST, LUNCH, DINNER, SNACK }
+/** A meal of the day. The four usual ones, and any the person adds (#16) – those are named by the settings, here is only the key. */
+data class Meal(val name: String) {
+    companion object {
+        val BREAKFAST = Meal("BREAKFAST")
+        val LUNCH = Meal("LUNCH")
+        val DINNER = Meal("DINNER")
+        val SNACK = Meal("SNACK")
+        val BUILTIN = listOf(BREAKFAST, LUNCH, DINNER, SNACK)
+    }
+}
 
 /**
  * Anything that can be eaten, always counted per 100 g (or 100 ml).
@@ -156,5 +165,5 @@ class Converters {
     @TypeConverter fun source(s: Source): String = s.name
     @TypeConverter fun source(s: String): Source = runCatching { Source.valueOf(s) }.getOrDefault(Source.USER)
     @TypeConverter fun meal(m: Meal): String = m.name
-    @TypeConverter fun meal(s: String): Meal = runCatching { Meal.valueOf(s) }.getOrDefault(Meal.SNACK)
+    @TypeConverter fun meal(s: String): Meal = if (s.isBlank()) Meal.SNACK else Meal(s)
 }

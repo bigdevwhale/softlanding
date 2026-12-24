@@ -34,6 +34,7 @@ import app.softlanding.domain.Profile
 import app.softlanding.domain.Sex
 import app.softlanding.ui.Home
 import app.softlanding.ui.Nav
+import app.softlanding.ui.Overlay
 import app.softlanding.ui.add.NumField
 import app.softlanding.ui.components.Btn
 import app.softlanding.ui.components.Card
@@ -140,6 +141,17 @@ fun SettingsPage(h: Home, nav: Nav) {
     Page(stringResource(R.string.settings), nav::close) {
         Section(stringResource(R.string.set_norm))
         NormCard(norm)
+        Card(Modifier.fillMaxWidth().padding(top = 8.dp), onClick = { nav.go(Overlay.Week) }, pad = 12.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val plan = app.softlanding.domain.Plan.at(s.plans, h.today)
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.wk_title), style = T.Strong)
+                    Text(stringResource(if (plan == null || plan.shifts.all { it == 0 }) R.string.wk_is_flat else R.string.wk_is_own) + " · " +
+                        stringResource(if (plan?.carry == true) R.string.wk_is_carry else R.string.wk_is_not), style = T.Small)
+                }
+                Text("›", style = T.Heading.copy(color = C.red))
+            }
+        }
         Section(stringResource(R.string.set_profile))
         ProfileFields(profile, showStart = true) { profile = it }
         NumField(manual, { manual = it.filter(Char::isDigit).take(4) }, stringResource(R.string.p_manual), Modifier.fillMaxWidth().padding(top = 12.dp))
@@ -162,6 +174,17 @@ fun SettingsPage(h: Home, nav: Nav) {
             c.write { settings.update { it.copy(profile = profile, manualKcal = m) } }
             if (profile.weight != s.profile.weight) c.write { weigh(h.today, profile.weight) }
         }, Modifier.fillMaxWidth().padding(top = 12.dp))
+
+        Section(stringResource(R.string.ml_title))
+        Card(Modifier.fillMaxWidth(), onClick = { nav.go(Overlay.Meals) }, pad = 12.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.ml_edit), style = T.Strong)
+                    Text(h.meals.map { app.softlanding.ui.flight.mealTitle(h, it) }.joinToString(", "), style = T.Small)
+                }
+                Text("›", style = T.Heading.copy(color = C.red))
+            }
+        }
 
         Section(stringResource(R.string.set_day_start))
         Text(stringResource(R.string.set_day_start_hint), style = T.Small)
@@ -192,7 +215,7 @@ fun SettingsPage(h: Home, nav: Nav) {
             f.writeText(buildString {
                 appendLine("date,meal,name,grams,kcal,protein,fat,carbs")
                 fun n(d: Double) = String.format(java.util.Locale.ROOT, "%.1f", d)
-                for (e in h.entries) appendLine(listOf(app.softlanding.domain.Days.date(e.day), e.meal.name.lowercase(), "\"" + e.name.replace("\"", "\"\"") + "\"",
+                for (e in h.entries) appendLine(listOf(app.softlanding.domain.Days.date(e.day), if (e.meal in app.softlanding.data.Meal.BUILTIN) e.meal.name.lowercase() else "\"" + (h.ownName(e.meal) ?: "snack").replace("\"", "\"\"") + "\"", "\"" + e.name.replace("\"", "\"\"") + "\"",
                     n(e.grams), n(e.kcal), n(e.p), n(e.f), n(e.c)).joinToString(","))
             })
             val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".shots", f)

@@ -65,7 +65,7 @@ import app.softlanding.ui.components.Typed
 import app.softlanding.ui.components.grams
 import app.softlanding.ui.components.kcal
 import app.softlanding.ui.components.one
-import app.softlanding.ui.flight.mealName
+import app.softlanding.ui.flight.mealTitle
 import app.softlanding.ui.theme.C
 import app.softlanding.ui.theme.T
 
@@ -180,7 +180,7 @@ fun AmountSheet(h: Home, o: Overlay.Amount, nav: Nav) {
         }, Modifier.padding(top = 14.dp))
 
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            MealPicker(meal) { meal = it }
+            MealPicker(h, meal) { meal = it }
             if (editing) {
                 IconBtn(Icons.Rounded.DeleteOutline, stringResource(R.string.delete), {
                     c.write { entries.get(o.entry)?.let { entries.delete(it) } }
@@ -197,19 +197,19 @@ fun AmountSheet(h: Home, o: Overlay.Amount, nav: Nav) {
 
 /** The meal as one small button with a menu, instead of a row of four. */
 @Composable
-private fun MealPicker(meal: Meal, onPick: (Meal) -> Unit) {
+private fun MealPicker(h: Home, meal: Meal, onPick: (Meal) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         Row(
             Modifier.height(52.dp).clip(Pill).background(C.card).clickable { open = true }.padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(mealName(meal)), style = T.Button.copy(color = C.ink))
+            Text(mealTitle(h, meal), style = T.Button.copy(color = C.ink))
             Spacer(Modifier.width(2.dp))
             Icon(Icons.Rounded.KeyboardArrowDown, null, tint = C.muted, modifier = Modifier.size(20.dp))
         }
         DropdownMenu(open, { open = false }) {
-            for (m in Meal.entries) DropdownMenuItem({ Text(stringResource(mealName(m)), style = T.Body) }, { onPick(m); open = false })
+            for (m in h.mealsWith(meal)) DropdownMenuItem({ Text(mealTitle(h, m), style = T.Body) }, { onPick(m); open = false })
         }
     }
 }

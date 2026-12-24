@@ -78,6 +78,7 @@ import app.softlanding.ui.components.MacroBar
 import app.softlanding.ui.components.Pill
 import app.softlanding.ui.components.grams
 import app.softlanding.ui.components.kcal
+import app.softlanding.ui.settings.signed
 import app.softlanding.ui.theme.C
 import app.softlanding.ui.theme.T
 import java.time.format.DateTimeFormatter
@@ -161,6 +162,11 @@ fun FlightScreen(h: Home, day: Long, nav: Nav) {
                             Text(stringResource(R.string.strip_norm, kcal(norm.kcal.toDouble())), style = T.Small)
                         }
                     }
+                    // where the day's norm differs from the usual one, and why (#17)
+                    if (!fair) Column(Modifier.fillMaxWidth().clickable(enabled = norm.shift != 0 || norm.carry != 0) { nav.go(Overlay.Week) }) {
+                        if (norm.shift != 0) Text(stringResource(R.string.why_shift, signed(norm.shift)), style = T.Small, modifier = Modifier.padding(top = 4.dp))
+                        if (norm.carry != 0) Text(stringResource(if (norm.carry > 0) R.string.why_left else R.string.why_over, signed(norm.carry)), style = T.Small, modifier = Modifier.padding(top = 4.dp))
+                    }
                     // 3. What to do about it.
                     val tone = when {
                         fair -> C.goldD
@@ -191,7 +197,12 @@ fun FlightScreen(h: Home, day: Long, nav: Nav) {
                     if (Gauges.of(eaten, norm).wind && !fair) Text(stringResource(R.string.wind_ok), style = T.Small.copy(color = C.skyD), modifier = Modifier.padding(top = 8.dp))
                 }
 
-                for (m in Meal.entries) MealCard(h, day, m, nav)
+                // a meal taken off the list still shows on the days it has something in
+                val shots by app.softlanding.data.MealPhotos.version.collectAsState()
+                val old = remember(h, day, shots) { h.s.meals.filter { !it.on }.map { it.meal }.filter { h.meal(day, it).isNotEmpty() || app.softlanding.data.MealPhotos.of(ctx, day, it).isNotEmpty() } }
+                for (m in h.meals + old) androidx.compose.runtime.key(m.name) { MealCard(h, day, m, nav) }
+                Text(stringResource(R.string.ml_edit), style = T.Small.copy(color = C.skyD), modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp).clip(Pill)
+                    .clickable { nav.go(Overlay.Meals) }.padding(horizontal = 14.dp, vertical = 8.dp))
 
                 // The rest of the day's chores, quietly at the bottom.
                 if (isToday && h.weighDue) Card(Modifier.fillMaxWidth().padding(top = 12.dp), onClick = { nav.go(Overlay.Weigh) }, color = C.skyL, border = C.skyL) {
@@ -204,16 +215,18 @@ fun FlightScreen(h: Home, day: Long, nav: Nav) {
                         }
                     }
                 }
-                if (flight == null) {
+                // today, and up to a week back (#15); a soft landing has no need of a fair
+                if (h.fairOpen(day) && (fair || flight?.landing != Landing.SOFT)) {
                     val leftFairs = h.fairsLeft(day)
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.Center) {
                         if (fair) Btn(stringResource(R.string.fair_cancel), { c.write { fair(day, false) } }, kind = Kind.GHOST, icon = Icons.Rounded.Celebration, small = true)
-                        else if (leftFairs > 0) Btn(stringResource(R.string.fair_declare, leftFairs), {
+                        else if (leftFairs > 0) Btn(stringResource(if (isToday) R.string.fair_declare else R.string.fair_declare_past, leftFairs), {
                             c.write { fair(day, true) }
-                            bus.say(ctx.getString(R.string.fair_declared))
+                            bus.say(ctx.getString(if (isToday) R.string.fair_declared else R.string.fair_declared_past))
                         }, kind = Kind.GHOST, icon = Icons.Rounded.Celebration, small = true)
                     }
-                } else {
+                }
+                if (flight != null) {
                     Text(app.softlanding.domain.Logbook.line(flight, h.village(flight.at).name(h.ru), h.ru), style = T.Log, modifier = Modifier.padding(top = 14.dp, start = 4.dp, end = 4.dp))
                     // the recipe that morning's village gave, still here if the morning card was closed (#7)
                     if (flight.landing == app.softlanding.domain.Landing.SOFT && flight.at >= 0) {
@@ -238,7 +251,7 @@ fun FlightScreen(h: Home, day: Long, nav: Nav) {
         // Two ways in, always at hand: scan a pack, or type.
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(96.dp).background(Brush.verticalGradient(listOf(C.paper.copy(alpha = 0f), C.paper))))
         Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp, start = 16.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val meal = if (isToday) Search.mealAt(Days.hour(h.now)) else Meal.DINNER
+            val meal = h.fit(if (isToday) Search.mealAt(Days.hour(h.now)) else Meal.DINNER)
             Box(Modifier.size(56.dp).clip(CircleShape).background(C.ink).clickable { nav.go(Overlay.Add(meal, day, scan = true)) }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.QrCodeScanner, stringResource(R.string.scan), tint = C.card, modifier = Modifier.size(26.dp))
             }
@@ -264,7 +277,7 @@ private fun MealCard(h: Home, day: Long, m: Meal, nav: Nav) {
     }
     Card(Modifier.fillMaxWidth().padding(top = 12.dp), pad = 0.dp) {
         Row(Modifier.fillMaxWidth().clickable { nav.go(Overlay.Add(m, day)) }.padding(start = 16.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(mealName(m)), style = T.Strong.copy(fontSize = 17.sp), modifier = Modifier.weight(1f))
+            Text(mealTitle(h, m), style = T.Strong.copy(fontSize = 17.sp), modifier = Modifier.weight(1f))
             if (es.isNotEmpty()) Text(kcal(sum), style = T.Strong.copy(fontSize = 17.sp), modifier = Modifier.padding(end = 10.dp))
             Box(Modifier.padding(end = 8.dp).size(34.dp).clip(CircleShape).background(C.line).clickable {
                 val (f, uri) = app.softlanding.data.MealPhotos.next(ctx, day, m); pending = f
@@ -273,7 +286,7 @@ private fun MealCard(h: Home, day: Long, m: Meal, nav: Nav) {
                 Icon(Icons.Rounded.PhotoCamera, stringResource(R.string.meal_photo), tint = C.muted, modifier = Modifier.size(18.dp))
             }
             Box(Modifier.size(34.dp).clip(CircleShape).background(C.redL), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Add, stringResource(R.string.add_to, stringResource(mealName(m))), tint = C.red, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Add, stringResource(R.string.add_to, mealTitle(h, m)), tint = C.red, modifier = Modifier.size(20.dp))
             }
         }
         if (photos.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -304,7 +317,7 @@ private fun MealCard(h: Home, day: Long, m: Meal, nav: Nav) {
                 val big = remember(f.path) { app.softlanding.data.MealPhotos.thumb(f, 900)?.asImageBitmap() }
                 if (big != null) androidx.compose.foundation.Image(big, null, Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)), contentScale = androidx.compose.ui.layout.ContentScale.FillWidth)
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(mealName(m)), style = T.Strong, modifier = Modifier.weight(1f))
+                    Text(mealTitle(h, m), style = T.Strong, modifier = Modifier.weight(1f))
                     androidx.compose.material3.TextButton(onClick = { app.softlanding.data.MealPhotos.delete(f); look = null }) { Text(stringResource(R.string.photo_delete), style = T.Button.copy(color = C.red)) }
                 }
             }
@@ -336,7 +349,12 @@ fun mealName(m: Meal) = when (m) {
     Meal.LUNCH -> R.string.meal_lunch
     Meal.DINNER -> R.string.meal_dinner
     Meal.SNACK -> R.string.meal_snack
+    else -> R.string.meal_own
 }
+
+/** The meal by the person's own name for it (#16), or the usual one. */
+@Composable
+fun mealTitle(h: Home, m: Meal): String = h.ownName(m) ?: stringResource(mealName(m))
 
 @Composable
 private fun dayTitle(day: Long, today: Long, ru: Boolean): String = when (day) {

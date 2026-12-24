@@ -6,6 +6,24 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.5.0] - 2026-12-24
+
+### Added
+- **Norm by weekday (#17):** in settings every day of the week can get a bit more or less than the usual norm, in steps of 50 kcal; the page shows what it comes to on average, and «Richer weekends» sets the weekends higher at the cost of the weekdays. Days already flown keep their norm.
+- **Weekly reserve (#17):** can be switched on in the same place. What was left today is added tomorrow, and what was over is spread over the days left until Sunday, 15% of the norm a day at most and never below the safe floor. The flight screen says where the difference comes from. The addition doesn't have to be eaten: the lower edge of the meadow stays.
+- **My own meals (#16):** add meals such as a second snack, rename any, change their order, take away the ones not needed. What is written in a removed meal stays in its days.
+- **A fair for a past day (#15):** a day within the last week can be made a fair, or a fair called off, with the same two a month.
+
+### Fixed
+- The evening reminder and the home-screen widget use the same norm for the day as the flight screen.
+
+<!-- tg
+Норму можно настроить по дням недели: например, выходные сытнее, будни легче.
+Появился запас на неделю: недоеденное сегодня прибавится завтра, а перебор понемногу разойдётся до воскресенья. Включается в настройках.
+Приёмы пищи теперь свои: добавляй второй перекус, переименовывай, меняй порядок.
+Ярмарку можно объявить и задним числом – за последние семь дней.
+-->
+
 ## [1.4.0] - 2026-12-18
 
 ### Added

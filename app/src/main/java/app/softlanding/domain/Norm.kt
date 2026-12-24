@@ -33,19 +33,22 @@ data class Profile(
 }
 
 /** The day's norm and the meadow around it: land anywhere between [lo] and [hi] and it's a soft landing. */
-data class Norm(val kcal: Int, val protein: Int, val fat: Int, val carbs: Int, val lo: Int, val hi: Int, val bmr: Int, val tdee: Int, val myFiber: Int = 0) {
+data class Norm(val kcal: Int, val protein: Int, val fat: Int, val carbs: Int, val lo: Int, val hi: Int, val bmr: Int, val tdee: Int, val myFiber: Int = 0,
+                /** Kilocalories in [kcal] that the weekday adds or takes, and that came over from earlier in the week (#17). */
+                val shift: Int = 0, val carry: Int = 0) {
     /** Fiber to aim at (#2): 14 g per 1000 kcal, as dietary guidelines put it, and at least 20 – or one's own (#13). */
     val fiber: Int get() = if (myFiber > 0) myFiber else maxOf(20, kcal * 14 / 1000)
     fun soft(eaten: Double) = eaten >= lo && eaten <= hi
 
     companion object {
-        /** Mifflin–St Jeor, an activity factor and 7700 kcal per kilogram, never below a safe floor. */
-        fun of(p: Profile, manual: Int = 0, weight: Double = p.weight): Norm {
+        /** Mifflin–St Jeor, an activity factor and 7700 kcal per kilogram, never below a safe floor. [delta] bends it for one day, by the same floor. */
+        fun of(p: Profile, manual: Int = 0, weight: Double = p.weight, delta: Int = 0): Norm {
             val bmr = 10 * weight + 6.25 * p.height - 5 * p.age + if (p.sex == Sex.M) 5 else -161
             val tdee = bmr * p.activity.k
             val shift = p.pace * 7700 / 7 * p.direction
             val floor = if (p.sex == Sex.M) 1500.0 else 1200.0
-            val kcal = if (manual > 0) manual.toDouble() else max(floor, tdee + shift)
+            val usual = if (manual > 0) manual.toDouble() else max(floor, tdee + shift)
+            val kcal = if (delta == 0) usual else max(minOf(usual, floor), usual + delta)
             return split(kcal.roundToInt(), weight, p.direction, bmr.roundToInt(), tdee.roundToInt()).own(p)
         }
 
